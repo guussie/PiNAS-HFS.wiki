@@ -20,9 +20,9 @@ Run raspi-config
 
 Source: [http://www.techjawab.com/2013/06/how-to-setup-mount-auto-mount-usb-hard.html](http://www.techjawab.com/2013/06/how-to-setup-mount-auto-mount-usb-hard.html):
 
-Install the ntfs software that allows read and write access:
+Install the HFS+ software that allows read and write access:
 
-    sudo apt-get install ntfs-3g
+    sudo apt-get install hfsplus hfsutils hfsprogs
     ls -l /dev/disk/by-uuid/
 
 You will see something like the following:
@@ -37,23 +37,11 @@ Create a location for mount point:
 
 Give proper permission:
 
-    sudo chmod 770 /media/usb
+    sudo chown -R pi:pi /mnt/usb
 
 Get the uid, gid for pi user and group with id command (usually 1000)
 
     id
-
-Mount the USB Drive and then check if it is accessible at /media/usb
-
-    sudo mount -t ntfs-3g -o uid=1000,gid=1000,umask=007 /dev/sda1 /media/usb
-
-Make sure you don't just copy the above line but check the name of your drive (sda1, sda2...).
-
-Use:
-
-ntfs-3g for NTFS Drives
-vfat for FAT32 Drives
-ext4 for ext4 Drives
 
 Now, configure RasPi to do this after every reboot:
 
@@ -62,7 +50,7 @@ Now, configure RasPi to do this after every reboot:
 
 Add the mount information in the fstab file (replace UUID with your own):
 
-    UUID=0AC4D607C4D5F543 /media/usb ntfs-3g uid=1000,gid=1000,umask=007 0 0
+    /dev/sda1     /mnt/usb     hfsplus    force,rw,user,auto  0       0
 
 Reboot
 
@@ -88,16 +76,17 @@ In the Athentication section make sure:
 
 Add new section [usb] at the end of the file:
 
-    [usb]
-        comment = USB
+[usb]
+        comment = usb
         path = /mnt/usb
+        create mask = 0775
+        directory mask = 0775
         writable = yes
-        valid users = @users
-        force group = users
-        create mask = 660
-        directory mask = 0771
+        browsable = yes
+        public = yes
         read only = no
-        guest ok = yes
+        force user = pi
+        only guest = no
 
 ctrl-x and Save.
 
